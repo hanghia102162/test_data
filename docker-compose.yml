@@ -1,0 +1,35 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:4000/api
+        VITE_AUTH_BASE_URL: http://localhost:5000/api
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - auth-service
+
+  backend:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      JWT_SECRET: demo-secret-for-local-use
+    volumes:
+      - backend_data:/app/data
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      ADMIN_PASSWORD: admin123
+      JWT_SECRET: demo-secret-for-local-use
+      JWT_EXPIRES_IN: 2h
+
+volumes:
+  backend_data:
